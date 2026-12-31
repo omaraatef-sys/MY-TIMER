@@ -12,7 +12,7 @@
     .btn-timer { background: #2563eb; }
     .btn-stats { background: #0d9488; }
     #timer { font-size: 4rem; font-weight: bold; color: #2563eb; margin: 1rem 0; }
-    #totalDisplay { font-size: 2.5rem; font-weight: bold; color: #0d9488; margin: 1.5rem 0; }
+    #totalDisplay { font-size: 2.2rem; font-weight: bold; color: #0d9488; margin: 1.5rem 0; }
     .ctrl { padding: 10px 16px; margin: 4px; border: none; border-radius: 8px; cursor: pointer; color: white; font-size: 1rem; }
     .start { background: #16a34a; }
     .pause { background: #eab308; }
@@ -48,7 +48,7 @@
     <!-- الصفحة 3: الإجمالي -->
     <div id="statsPage" class="page">
       <h2>إنجازك الدراسي 🏆</h2>
-      <div id="totalDisplay">0 دقيقة</div>
+      <div id="totalDisplay">0 دقيقة و 0 ثانية</div>
       <button class="ctrl reset" onclick="clearStats()">تصفير العداد</button>
       <div class="nav">
         <button class="link" onclick="showPage('homePage')">🏠 الرئيسية</button>
@@ -80,11 +80,18 @@
         if (timeLeft > 0) {
           timeLeft--;
           updateDisplay();
+          
+          // حفظ كل ثانية تمر فوراً في الإجمالي
+          let totalSecs = Number(localStorage.getItem('studySeconds') || 0);
+          localStorage.setItem('studySeconds', totalSecs + 1);
+          
+          // تحديث شاشة الإجمالي لو كانت مفتوحة
+          if (document.getElementById('statsPage').classList.contains('active')) {
+            loadStats();
+          }
         } else {
           pauseTimer();
-          let total = Number(localStorage.getItem('studyMinutes') || 0);
-          localStorage.setItem('studyMinutes', total + 25);
-          alert("أحسنت! تم إضافة 25 دقيقة إلى إجمالي مذاكرتك 🎉");
+          alert("أحسنت! أتممت جلسة مذاكرة كاملة 🎉");
         }
       }, 1000);
     }
@@ -93,15 +100,19 @@
     function resetTimer() { pauseTimer(); timeLeft = 25 * 60; updateDisplay(); }
 
     function loadStats() {
-      let total = localStorage.getItem('studyMinutes') || 0;
-      document.getElementById('totalDisplay').textContent = `${total} دقيقة`;
+      let totalSecs = Number(localStorage.getItem('studySeconds') || 0);
+      let mins = Math.floor(totalSecs / 60);
+      let secs = totalSecs % 60;
+      document.getElementById('totalDisplay').textContent = `${mins} دقيقة و ${secs} ثانية`;
     }
 
     function clearStats() {
-      localStorage.setItem('studyMinutes', 0);
+      localStorage.setItem('studySeconds', 0);
       loadStats();
     }
   </script>
 
 </body>
 </html>
+
+
