@@ -2,18 +2,31 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <title>رفيق المذاكرة</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>رفيق المذاكرة - الباقات</title>
   <style>
-    body { font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f0f4f8; }
-    .card { background: white; padding: 2.5rem; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); text-align: center; width: 320px; }
+    body { font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #f0f4f8; }
+    .card { background: white; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center; width: 340px; }
     .page { display: none; }
     .active { display: block; }
-    .btn-main { display: block; width: 100%; padding: 12px; margin: 12px 0; border: none; border-radius: 8px; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; }
-    .btn-timer { background: #2563eb; }
-    .btn-stats { background: #0d9488; }
+    
+    /* تنسيق الباقات */
+    .plan { border: 2px solid #e2e8f0; border-radius: 12px; padding: 12px; margin: 10px 0; cursor: pointer; transition: 0.2s; text-align: right; display: flex; justify-content: space-between; align-items: center; }
+    .plan:hover { transform: translateY(-2px); border-color: #2563eb; }
+    .plan-normal { border-right: 6px solid #3b82f6; }
+    .plan-top { border-right: 6px solid #10b981; }
+    .plan-nerd { border-right: 6px solid #8b5cf6; background: #faf5ff; }
+    .plan h4 { margin: 0 0 4px 0; color: #1e293b; }
+    .plan span { font-size: 0.85rem; color: #64748b; }
+    .badge { padding: 4px 10px; border-radius: 20px; color: white; font-size: 0.8rem; font-weight: bold; }
+
+    .btn-stats { display: block; width: 100%; padding: 12px; margin-top: 15px; border: none; border-radius: 10px; background: #0f172a; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; }
     #timer { font-size: 4rem; font-weight: bold; color: #2563eb; margin: 1rem 0; }
-    #totalDisplay { font-size: 2.2rem; font-weight: bold; color: #0d9488; margin: 1.5rem 0; }
-    .ctrl { padding: 10px 16px; margin: 4px; border: none; border-radius: 8px; cursor: pointer; color: white; font-size: 1rem; }
+    #totalDisplay { font-size: 2rem; font-weight: bold; color: #0d9488; margin: 1rem 0; }
+    .rank-box { background: #f8fafc; padding: 10px; border-radius: 10px; margin-bottom: 15px; font-weight: bold; color: #334155; border: 1px dashed #cbd5e1; }
+    
+    .ctrl { padding: 10px 16px; margin: 4px; border: none; border-radius: 8px; cursor: pointer; color: white; font-size: 1rem; font-weight: bold; }
     .start { background: #16a34a; }
     .pause { background: #eab308; }
     .reset { background: #dc2626; }
@@ -24,48 +37,89 @@
 <body>
 
   <div class="card">
-    <!-- الصفحة 1: الرئيسية -->
+    <!-- الصفحة 1: اختيار الباقة -->
     <div id="homePage" class="page active">
-      <h2>أهلاً بك في نظام المذاكرة 🎓</h2>
-      <p>نظم وقتك وتابع إنجازاتك الدراسية</p>
-      <button class="btn-main btn-timer" onclick="showPage('timerPage')">⏱️ ابدأ جلسة مذاكرة</button>
-      <button class="btn-main btn-stats" onclick="showPage('statsPage')">📊 إجمالي وقت المذاكرة</button>
+      <h2 style="margin-top:0;">اختر باقة المذاكرة 🎓</h2>
+      <p style="color:#64748b; font-size:0.9rem;">حدد مستواك وابدأ التحدي الآن</p>
+
+      <div class="plan plan-normal" onclick="selectPlan(25, 'باقة الطالب العادي 📘', '#3b82f6')">
+        <div>
+          <h4>باقة الطالب العادي 📘</h4>
+          <span>جلسة خفيفة لإنهاء الواجبات</span>
+        </div>
+        <div class="badge" style="background:#3b82f6;">25 د</div>
+      </div>
+
+      <div class="plan plan-top" onclick="selectPlan(45, 'باقة المتفوق 🌟', '#10b981')">
+        <div>
+          <h4>باقة المتفوق 🌟</h4>
+          <span>تركيز عالي لمراجعة الدروس</span>
+        </div>
+        <div class="badge" style="background:#10b981;">45 د</div>
+      </div>
+
+      <div class="plan plan-nerd" onclick="selectPlan(60, 'باقة الدحيح 🤓🔥', '#8b5cf6')">
+        <div>
+          <h4>باقة الدحيح 🤓🔥</h4>
+          <span>ساعة كاملة بلا رحمة ولا تشتيت</span>
+        </div>
+        <div class="badge" style="background:#8b5cf6;">60 د</div>
+      </div>
+
+      <button class="btn-stats" onclick="showPage('statsPage')">📊 إجمالي المذاكرة ورتبتك</button>
     </div>
 
     <!-- الصفحة 2: المؤقت -->
     <div id="timerPage" class="page">
-      <h2>وقت المذاكرة 📚</h2>
+      <h3 id="planTitle" style="margin-top:0;">وقت المذاكرة</h3>
       <div id="timer">25:00</div>
       <button class="ctrl start" onclick="startTimer()">ابدأ</button>
       <button class="ctrl pause" onclick="pauseTimer()">إيقاف</button>
       <button class="ctrl reset" onclick="resetTimer()">إعادة</button>
       <div class="nav">
-        <button class="link" onclick="showPage('homePage')">🏠 الرئيسية</button>
+        <button class="link" onclick="changePlan()">🔄 تغيير الباقة</button>
         <button class="link" onclick="showPage('statsPage')">📊 الإجمالي</button>
       </div>
     </div>
 
-    <!-- الصفحة 3: الإجمالي -->
+    <!-- الصفحة 3: الإجمالي والرتبة -->
     <div id="statsPage" class="page">
-      <h2>إنجازك الدراسي 🏆</h2>
+      <h2 style="margin-top:0;">إنجازك الدراسي 🏆</h2>
+      <div class="rank-box" id="rankDisplay">رتبتك الحالية: مبتدئ 🌱</div>
       <div id="totalDisplay">0 دقيقة و 0 ثانية</div>
       <button class="ctrl reset" onclick="clearStats()">تصفير العداد</button>
       <div class="nav">
-        <button class="link" onclick="showPage('homePage')">🏠 الرئيسية</button>
+        <button class="link" onclick="showPage('homePage')">🏠 الباقات</button>
         <button class="link" onclick="showPage('timerPage')">⏱️ المؤقت</button>
       </div>
     </div>
   </div>
 
   <script>
+    let selectedMinutes = 25;
+    let timeLeft = 25 * 60;
+    let timerId = null;
+
     function showPage(pageId) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(pageId).classList.add('active');
       if (pageId === 'statsPage') loadStats();
     }
 
-    let timeLeft = 25 * 60;
-    let timerId = null;
+    function selectPlan(mins, title, color) {
+      pauseTimer();
+      selectedMinutes = mins;
+      timeLeft = mins * 60;
+      document.getElementById('planTitle').textContent = title;
+      document.getElementById('timer').style.color = color;
+      updateDisplay();
+      showPage('timerPage');
+    }
+
+    function changePlan() {
+      pauseTimer();
+      showPage('homePage');
+    }
 
     function updateDisplay() {
       let mins = Math.floor(timeLeft / 60);
@@ -80,42 +134,39 @@
         if (timeLeft > 0) {
           timeLeft--;
           updateDisplay();
-          
-          // حفظ كل ثانية تمر فوراً في الإجمالي
           let totalSecs = Number(localStorage.getItem('studySeconds') || 0);
           localStorage.setItem('studySeconds', totalSecs + 1);
-          
-          // تحديث شاشة الإجمالي لو كانت مفتوحة
           if (document.getElementById('statsPage').classList.contains('active')) {
             loadStats();
           }
         } else {
           pauseTimer();
-          alert("أحسنت! أتممت جلسة مذاكرة كاملة 🎉");
+          alert("عاش يا بطل! أتممت الباقة بنجاح 🎉");
         }
       }, 1000);
     }
 
     function pauseTimer() { clearInterval(timerId); timerId = null; }
-    function resetTimer() { pauseTimer(); timeLeft = 25 * 60; updateDisplay(); }
+    function resetTimer() { pauseTimer(); timeLeft = selectedMinutes * 60; updateDisplay(); }
 
     function loadStats() {
       let totalSecs = Number(localStorage.getItem('studySeconds') || 0);
       let mins = Math.floor(totalSecs / 60);
       let secs = totalSecs % 60;
       document.getElementById('totalDisplay').textContent = `${mins} دقيقة و ${secs} ثانية`;
+
+      // تحديد الرتبة تلقائياً حسب وقت المذاكرة
+      let rank = "طالب عادي 📘";
+      if (mins >= 120) rank = "دحيح رسمي 🤓👑";
+      else if (mins >= 45) rank = "طالب متفوق 🌟";
+      document.getElementById('rankDisplay').textContent = `رتبتك الحالية: ${rank}`;
     }
 
     function clearStats() {
       localStorage.setItem('studySeconds', 0);
       loadStats();
     }
-    <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-
   </script>
 
 </body>
 </html>
-
-
