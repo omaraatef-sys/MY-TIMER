@@ -2,21 +2,106 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <title>الرئيسية - رفيق المذاكرة</title>
+  <title>رفيق المذاكرة</title>
   <style>
     body { font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f0f4f8; }
     .card { background: white; padding: 2.5rem; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); text-align: center; width: 320px; }
-    a { display: block; padding: 12px; margin: 12px 0; border-radius: 8px; text-decoration: none; color: white; font-weight: bold; }
+    .page { display: none; }
+    .active { display: block; }
+    .btn-main { display: block; width: 100%; padding: 12px; margin: 12px 0; border: none; border-radius: 8px; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; }
     .btn-timer { background: #2563eb; }
     .btn-stats { background: #0d9488; }
+    #timer { font-size: 4rem; font-weight: bold; color: #2563eb; margin: 1rem 0; }
+    #totalDisplay { font-size: 2.5rem; font-weight: bold; color: #0d9488; margin: 1.5rem 0; }
+    .ctrl { padding: 10px 16px; margin: 4px; border: none; border-radius: 8px; cursor: pointer; color: white; font-size: 1rem; }
+    .start { background: #16a34a; }
+    .pause { background: #eab308; }
+    .reset { background: #dc2626; }
+    .nav { margin-top: 20px; display: flex; justify-content: space-between; font-size: 0.9rem; }
+    .link { color: #2563eb; cursor: pointer; font-weight: bold; background: none; border: none; font-size: 0.95rem; }
   </style>
 </head>
 <body>
+
   <div class="card">
-    <h2>أهلاً بك في نظام المذاكرة 🎓</h2>
-    <p>نظم وقتك وتابع إنجازاتك الدراسية</p>
-    <a href="/timer" class="btn-timer">⏱️ ابدأ جلسة مذاكرة</a>
-    <a href="/stats" class="btn-stats">📊 إجمالي وقت المذاكرة</a>
+    <!-- الصفحة 1: الرئيسية -->
+    <div id="homePage" class="page active">
+      <h2>أهلاً بك في نظام المذاكرة 🎓</h2>
+      <p>نظم وقتك وتابع إنجازاتك الدراسية</p>
+      <button class="btn-main btn-timer" onclick="showPage('timerPage')">⏱️ ابدأ جلسة مذاكرة</button>
+      <button class="btn-main btn-stats" onclick="showPage('statsPage')">📊 إجمالي وقت المذاكرة</button>
+    </div>
+
+    <!-- الصفحة 2: المؤقت -->
+    <div id="timerPage" class="page">
+      <h2>وقت المذاكرة 📚</h2>
+      <div id="timer">25:00</div>
+      <button class="ctrl start" onclick="startTimer()">ابدأ</button>
+      <button class="ctrl pause" onclick="pauseTimer()">إيقاف</button>
+      <button class="ctrl reset" onclick="resetTimer()">إعادة</button>
+      <div class="nav">
+        <button class="link" onclick="showPage('homePage')">🏠 الرئيسية</button>
+        <button class="link" onclick="showPage('statsPage')">📊 الإجمالي</button>
+      </div>
+    </div>
+
+    <!-- الصفحة 3: الإجمالي -->
+    <div id="statsPage" class="page">
+      <h2>إنجازك الدراسي 🏆</h2>
+      <div id="totalDisplay">0 دقيقة</div>
+      <button class="ctrl reset" onclick="clearStats()">تصفير العداد</button>
+      <div class="nav">
+        <button class="link" onclick="showPage('homePage')">🏠 الرئيسية</button>
+        <button class="link" onclick="showPage('timerPage')">⏱️ المؤقت</button>
+      </div>
+    </div>
   </div>
+
+  <script>
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      if (pageId === 'statsPage') loadStats();
+    }
+
+    let timeLeft = 25 * 60;
+    let timerId = null;
+
+    function updateDisplay() {
+      let mins = Math.floor(timeLeft / 60);
+      let secs = timeLeft % 60;
+      document.getElementById('timer').textContent = 
+        `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (timerId !== null) return;
+      timerId = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          updateDisplay();
+        } else {
+          pauseTimer();
+          let total = Number(localStorage.getItem('studyMinutes') || 0);
+          localStorage.setItem('studyMinutes', total + 25);
+          alert("أحسنت! تم إضافة 25 دقيقة إلى إجمالي مذاكرتك 🎉");
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() { clearInterval(timerId); timerId = null; }
+    function resetTimer() { pauseTimer(); timeLeft = 25 * 60; updateDisplay(); }
+
+    function loadStats() {
+      let total = localStorage.getItem('studyMinutes') || 0;
+      document.getElementById('totalDisplay').textContent = `${total} دقيقة`;
+    }
+
+    function clearStats() {
+      localStorage.setItem('studyMinutes', 0);
+      loadStats();
+    }
+  </script>
+
 </body>
 </html>
