@@ -2,49 +2,182 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>رفيق المذاكرة - الباقات</title>
+  <title>رفيق المذاكرة الاحترافي</title>
   <style>
-    body { font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #f0f4f8; }
-    .card { background: white; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center; width: 340px; }
+    :root {
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --subtext: #64748b;
+      --border: #e2e8f0;
+      --box-bg: #f8fafc;
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --subtext: #94a3b8;
+      --border: #334155;
+      --box-bg: #0f172a;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 15px;
+      background: var(--bg);
+      color: var(--text);
+      transition: 0.3s;
+    }
+    .card {
+      background: var(--card);
+      padding: 1.8rem;
+      border-radius: 22px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+      text-align: center;
+      width: 100%;
+      max-width: 370px;
+      border: 1px solid var(--border);
+    }
+    
+    /* شريط هوية المدرس والوضع الليلي */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 15px;
+    }
+    .brand { text-align: right; }
+    .brand h4 { margin: 0; font-size: 1rem; color: #2563eb; }
+    .brand span { font-size: 0.78rem; color: var(--subtext); }
+    .theme-btn {
+      background: var(--box-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
     .page { display: none; }
     .active { display: block; }
     
-    /* تنسيق الباقات */
-    .plan { border: 2px solid #e2e8f0; border-radius: 12px; padding: 12px; margin: 10px 0; cursor: pointer; transition: 0.2s; text-align: right; display: flex; justify-content: space-between; align-items: center; }
+    /* الباقات */
+    .plan {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 10px 0;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: right;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--box-bg);
+    }
     .plan:hover { transform: translateY(-2px); border-color: #2563eb; }
     .plan-normal { border-right: 6px solid #3b82f6; }
     .plan-top { border-right: 6px solid #10b981; }
-    .plan-nerd { border-right: 6px solid #8b5cf6; background: #faf5ff; }
-    .plan h4 { margin: 0 0 4px 0; color: #1e293b; }
-    .plan span { font-size: 0.85rem; color: #64748b; }
-    .badge { padding: 4px 10px; border-radius: 20px; color: white; font-size: 0.8rem; font-weight: bold; }
+    .plan-nerd { border-right: 6px solid #8b5cf6; }
+    .plan h4 { margin: 0 0 4px 0; font-size: 1rem; }
+    .plan span { font-size: 0.82rem; color: var(--subtext); }
+    .badge { padding: 5px 10px; border-radius: 20px; color: white; font-size: 0.8rem; font-weight: bold; }
 
-    .btn-stats { display: block; width: 100%; padding: 12px; margin-top: 15px; border: none; border-radius: 10px; background: #0f172a; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; }
-    #timer { font-size: 4rem; font-weight: bold; color: #2563eb; margin: 0.8rem 0; }
-    
-    /* صندوق الرسائل التحفيزية */
-    .quote-box { background: #fefce8; border: 1px solid #fef08a; color: #854d0e; padding: 10px 12px; border-radius: 10px; margin: 12px 0; font-size: 0.9rem; font-weight: 600; line-height: 1.5; }
+    /* قائمة المهام الدراسية */
+    .todo-section {
+      margin-top: 18px;
+      text-align: right;
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+    }
+    .todo-input-group { display: flex; gap: 6px; margin-bottom: 10px; }
+    .todo-input-group input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--box-bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .todo-add {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .todo-list { list-style: none; padding: 0; margin: 0; max-height: 130px; overflow-y: auto; }
+    .todo-list li {
+      background: var(--box-bg);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+    .todo-list li.done { text-decoration: line-through; opacity: 0.6; }
+    .del-task { color: #ef4444; font-weight: bold; padding: 0 5px; }
 
-    #totalDisplay { font-size: 2rem; font-weight: bold; color: #0d9488; margin: 1rem 0; }
-    .rank-box { background: #f8fafc; padding: 10px; border-radius: 10px; margin-bottom: 15px; font-weight: bold; color: #334155; border: 1px dashed #cbd5e1; }
-    
-    .ctrl { padding: 10px 16px; margin: 4px; border: none; border-radius: 8px; cursor: pointer; color: white; font-size: 1rem; font-weight: bold; }
+    /* المؤقت */
+    #timer { font-size: 4.2rem; font-weight: bold; color: #2563eb; margin: 0.5rem 0; }
+    .quote-box {
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      padding: 10px;
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .ctrl { padding: 10px 15px; margin: 4px; border: none; border-radius: 10px; cursor: pointer; color: white; font-size: 0.95rem; font-weight: bold; }
     .start { background: #16a34a; }
     .pause { background: #eab308; }
     .reset { background: #dc2626; }
-    .nav { margin-top: 20px; display: flex; justify-content: space-between; font-size: 0.9rem; }
-    .link { color: #2563eb; cursor: pointer; font-weight: bold; background: none; border: none; font-size: 0.95rem; }
+    .sound-test { background: var(--box-bg); color: var(--text); border: 1px solid var(--border); font-size: 0.8rem; padding: 6px 12px; margin-top: 8px; border-radius: 8px; cursor: pointer; }
+
+    /* الإجمالي */
+    .btn-stats { display: block; width: 100%; padding: 12px; margin-top: 15px; border: none; border-radius: 10px; background: #2563eb; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; }
+    #totalDisplay { font-size: 1.9rem; font-weight: bold; color: #10b981; margin: 1rem 0; }
+    .rank-box { background: var(--box-bg); padding: 12px; border-radius: 12px; margin-bottom: 12px; font-weight: bold; border: 1px dashed var(--border); }
+    
+    .nav { margin-top: 18px; display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 12px; }
+    .link { color: #3b82f6; cursor: pointer; font-weight: bold; background: none; border: none; font-size: 0.92rem; }
   </style>
 </head>
 <body>
 
   <div class="card">
-    <!-- الصفحة 1: اختيار الباقة -->
+    <!-- شريط الهوية القابل للتخصيص لأي مدرس أو منصة -->
+    <div class="top-bar">
+      <div class="brand">
+        <!-- غيّر اسم المدرس أو المنصة هنا لأي عميل -->
+        <h4>🎓 منصة أ/ عمر التعليمية</h4>
+        <span>رفيقك الذكي للتفوق والتركيز</span>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()" title="تبديل الوضع الليلي">🌙</button>
+    </div>
+
+    <!-- الصفحة 1: الباقات وقائمة المهام -->
     <div id="homePage" class="page active">
-      <h2 style="margin-top:0;">اختر باقة المذاكرة 🎓</h2>
-      <p style="color:#64748b; font-size:0.9rem;">حدد مستواك وابدأ التحدي الآن</p>
+      <h3 style="margin:0 0 10px 0;">اختر باقة المذاكرة</h3>
 
       <div class="plan plan-normal" onclick="selectPlan(25, 'باقة الطالب العادي 📘', '#3b82f6')">
         <div>
@@ -70,20 +203,33 @@
         <div class="badge" style="background:#8b5cf6;">60 د</div>
       </div>
 
+      <!-- قائمة مهام الجلسة -->
+      <div class="todo-section">
+        <div style="font-size:0.9rem; font-weight:bold; margin-bottom:8px;">📝 أهداف ومهام اليوم:</div>
+        <div class="todo-input-group">
+          <input type="text" id="taskInput" placeholder="اكتب اسم الدرس أو الواجب...">
+          <button class="todo-add" onclick="addTask()">+</button>
+        </div>
+        <ul class="todo-list" id="todoList"></ul>
+      </div>
+
       <button class="btn-stats" onclick="showPage('statsPage')">📊 إجمالي المذاكرة ورتبتك</button>
     </div>
 
-    <!-- الصفحة 2: المؤقت -->
+    <!-- الصفحة 2: المؤقت والمنبه -->
     <div id="timerPage" class="page">
-      <h3 id="planTitle" style="margin-top:0;">وقت المذاكرة</h3>
+      <h3 id="planTitle" style="margin:0;">وقت المذاكرة</h3>
       <div id="timer">25:00</div>
       
-      <!-- صندوق الرسالة التحفيزية -->
       <div class="quote-box" id="quoteDisplay">💡 ركّز الآن.. مستقبلك يستحق هذا المجهود!</div>
 
-      <button class="ctrl start" onclick="startTimer()">ابدأ</button>
-      <button class="ctrl pause" onclick="pauseTimer()">إيقاف</button>
-      <button class="ctrl reset" onclick="resetTimer()">إعادة</button>
+      <div>
+        <button class="ctrl start" onclick="startTimer()">ابدأ</button>
+        <button class="ctrl pause" onclick="pauseTimer()">إيقاف</button>
+        <button class="ctrl reset" onclick="resetTimer()">إعادة</button>
+      </div>
+      <button class="sound-test" onclick="playAlarm()">🔔 تجربة صوت المنبه</button>
+
       <div class="nav">
         <button class="link" onclick="changePlan()">🔄 تغيير الباقة</button>
         <button class="link" onclick="showPage('statsPage')">📊 الإجمالي</button>
@@ -92,109 +238,45 @@
 
     <!-- الصفحة 3: الإجمالي والرتبة -->
     <div id="statsPage" class="page">
-      <h2 style="margin-top:0;">إنجازك الدراسي 🏆</h2>
+      <h3 style="margin-top:0;">إنجازك الدراسي 🏆</h3>
       <div class="rank-box" id="rankDisplay">رتبتك الحالية: طالب عادي 📘</div>
       <div id="totalDisplay">0 دقيقة و 0 ثانية</div>
       <button class="ctrl reset" onclick="clearStats()">تصفير العداد</button>
       <div class="nav">
-        <button class="link" onclick="showPage('homePage')">🏠 الباقات</button>
+        <button class="link" onclick="showPage('homePage')">🏠 الرئيسية</button>
         <button class="link" onclick="showPage('timerPage')">⏱️ المؤقت</button>
       </div>
     </div>
   </div>
 
   <script>
-    const quotes = [
-      "💡 تعب المذاكرة يزول، لكن فرحة النجاح تبقى للأبد!",
-      "🔥 كل دقيقة تذاكرها الآن تقربك خطوة من حلمك.",
-      "🚀 الدحيح مش أذكى منك، هو بس بدأ قبلك واستمر!",
-      "🌟 لا تؤجل عمل اليوم.. ركّز في هذه الجلسة فقط.",
-      "💪 القمة تتسع للجميع، لكنها تحتاج لمن يتعب للوصول إليها.",
-      "📚 صفحة واحدة تخلصها الآن أفضل من ألف خطة مؤجلة.",
-      "🎯 اقفل موبايلك وركّز.. النتيجة النهائية هتبهرك!"
-    ];
+    // 1. الوضع الليلي
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      localStorage.setItem('darkMode', isDark);
+      document.querySelector('.theme-btn').textContent = isDark ? '☀️' : '🌙';
+    }
+    if (localStorage.getItem('darkMode') === 'true') toggleTheme();
 
-    function newQuote() {
-      const randomIndex = Math.floor(Math.random() * quotes.length);
-      document.getElementById('quoteDisplay').textContent = quotes[randomIndex];
+    // 2. صوت المنبه الحقيقي (بدون ملفات خارجية)
+    function playAlarm() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.3, ctx.currentTime + i * 0.2);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.2 + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.2);
+        osc.stop(ctx.currentTime + i * 0.2 + 0.5);
+      });
     }
 
-    let selectedMinutes = 25;
-    let timeLeft = 25 * 60;
-    let timerId = null;
+    // 3. قائمة المهام الدراسية
+    let tasks = JSON.parse(localStorage.getItem('studyTasks') || '[]');
 
-    function showPage(pageId) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById(pageId).classList.add('active');
-      if (pageId === 'statsPage') loadStats();
-    }
-
-    function selectPlan(mins, title, color) {
-      pauseTimer();
-      selectedMinutes = mins;
-      timeLeft = mins * 60;
-      document.getElementById('planTitle').textContent = title;
-      document.getElementById('timer').style.color = color;
-      newQuote();
-      updateDisplay();
-      showPage('timerPage');
-    }
-
-    function changePlan() {
-      pauseTimer();
-      showPage('homePage');
-    }
-
-    function updateDisplay() {
-      let mins = Math.floor(timeLeft / 60);
-      let secs = timeLeft % 60;
-      document.getElementById('timer').textContent = 
-        `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    }
-
-    function startTimer() {
-      if (timerId !== null) return;
-      newQuote();
-      timerId = setInterval(() => {
-        if (timeLeft > 0) {
-          timeLeft--;
-          updateDisplay();
-          
-          // تغيير الرسالة التحفيزية كل دقيقتين
-          if (timeLeft % 120 === 0) newQuote();
-
-          let totalSecs = Number(localStorage.getItem('studySeconds') || 0);
-          localStorage.setItem('studySeconds', totalSecs + 1);
-          if (document.getElementById('statsPage').classList.contains('active')) {
-            loadStats();
-          }
-        } else {
-          pauseTimer();
-          alert("عاش يا بطل! أتممت الباقة بنجاح 🎉");
-        }
-      }, 1000);
-    }
-
-    function pauseTimer() { clearInterval(timerId); timerId = null; }
-    function resetTimer() { pauseTimer(); timeLeft = selectedMinutes * 60; updateDisplay(); }
-
-    function loadStats() {
-      let totalSecs = Number(localStorage.getItem('studySeconds') || 0);
-      let mins = Math.floor(totalSecs / 60);
-      let secs = totalSecs % 60;
-      document.getElementById('totalDisplay').textContent = `${mins} دقيقة و ${secs} ثانية`;
-
-      let rank = "طالب عادي 📘";
-      if (mins >= 120) rank = "دحيح رسمي 🤓👑";
-      else if (mins >= 45) rank = "طالب متفوق 🌟";
-      document.getElementById('rankDisplay').textContent = `رتبتك الحالية: ${rank}`;
-    }
-
-    function clearStats() {
-      localStorage.setItem('studySeconds', 0);
-      loadStats();
-    }
-  </script>
-
-</body>
-</html>
+   
