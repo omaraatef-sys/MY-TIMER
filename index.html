@@ -22,7 +22,11 @@
     .badge { padding: 4px 10px; border-radius: 20px; color: white; font-size: 0.8rem; font-weight: bold; }
 
     .btn-stats { display: block; width: 100%; padding: 12px; margin-top: 15px; border: none; border-radius: 10px; background: #0f172a; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; }
-    #timer { font-size: 4rem; font-weight: bold; color: #2563eb; margin: 1rem 0; }
+    #timer { font-size: 4rem; font-weight: bold; color: #2563eb; margin: 0.8rem 0; }
+    
+    /* صندوق الرسائل التحفيزية */
+    .quote-box { background: #fefce8; border: 1px solid #fef08a; color: #854d0e; padding: 10px 12px; border-radius: 10px; margin: 12px 0; font-size: 0.9rem; font-weight: 600; line-height: 1.5; }
+
     #totalDisplay { font-size: 2rem; font-weight: bold; color: #0d9488; margin: 1rem 0; }
     .rank-box { background: #f8fafc; padding: 10px; border-radius: 10px; margin-bottom: 15px; font-weight: bold; color: #334155; border: 1px dashed #cbd5e1; }
     
@@ -73,6 +77,10 @@
     <div id="timerPage" class="page">
       <h3 id="planTitle" style="margin-top:0;">وقت المذاكرة</h3>
       <div id="timer">25:00</div>
+      
+      <!-- صندوق الرسالة التحفيزية -->
+      <div class="quote-box" id="quoteDisplay">💡 ركّز الآن.. مستقبلك يستحق هذا المجهود!</div>
+
       <button class="ctrl start" onclick="startTimer()">ابدأ</button>
       <button class="ctrl pause" onclick="pauseTimer()">إيقاف</button>
       <button class="ctrl reset" onclick="resetTimer()">إعادة</button>
@@ -85,7 +93,7 @@
     <!-- الصفحة 3: الإجمالي والرتبة -->
     <div id="statsPage" class="page">
       <h2 style="margin-top:0;">إنجازك الدراسي 🏆</h2>
-      <div class="rank-box" id="rankDisplay">رتبتك الحالية: مبتدئ 🌱</div>
+      <div class="rank-box" id="rankDisplay">رتبتك الحالية: طالب عادي 📘</div>
       <div id="totalDisplay">0 دقيقة و 0 ثانية</div>
       <button class="ctrl reset" onclick="clearStats()">تصفير العداد</button>
       <div class="nav">
@@ -96,6 +104,21 @@
   </div>
 
   <script>
+    const quotes = [
+      "💡 تعب المذاكرة يزول، لكن فرحة النجاح تبقى للأبد!",
+      "🔥 كل دقيقة تذاكرها الآن تقربك خطوة من حلمك.",
+      "🚀 الدحيح مش أذكى منك، هو بس بدأ قبلك واستمر!",
+      "🌟 لا تؤجل عمل اليوم.. ركّز في هذه الجلسة فقط.",
+      "💪 القمة تتسع للجميع، لكنها تحتاج لمن يتعب للوصول إليها.",
+      "📚 صفحة واحدة تخلصها الآن أفضل من ألف خطة مؤجلة.",
+      "🎯 اقفل موبايلك وركّز.. النتيجة النهائية هتبهرك!"
+    ];
+
+    function newQuote() {
+      const randomIndex = Math.floor(Math.random() * quotes.length);
+      document.getElementById('quoteDisplay').textContent = quotes[randomIndex];
+    }
+
     let selectedMinutes = 25;
     let timeLeft = 25 * 60;
     let timerId = null;
@@ -112,6 +135,7 @@
       timeLeft = mins * 60;
       document.getElementById('planTitle').textContent = title;
       document.getElementById('timer').style.color = color;
+      newQuote();
       updateDisplay();
       showPage('timerPage');
     }
@@ -130,10 +154,15 @@
 
     function startTimer() {
       if (timerId !== null) return;
+      newQuote();
       timerId = setInterval(() => {
         if (timeLeft > 0) {
           timeLeft--;
           updateDisplay();
+          
+          // تغيير الرسالة التحفيزية كل دقيقتين
+          if (timeLeft % 120 === 0) newQuote();
+
           let totalSecs = Number(localStorage.getItem('studySeconds') || 0);
           localStorage.setItem('studySeconds', totalSecs + 1);
           if (document.getElementById('statsPage').classList.contains('active')) {
@@ -155,7 +184,6 @@
       let secs = totalSecs % 60;
       document.getElementById('totalDisplay').textContent = `${mins} دقيقة و ${secs} ثانية`;
 
-      // تحديد الرتبة تلقائياً حسب وقت المذاكرة
       let rank = "طالب عادي 📘";
       if (mins >= 120) rank = "دحيح رسمي 🤓👑";
       else if (mins >= 45) rank = "طالب متفوق 🌟";
