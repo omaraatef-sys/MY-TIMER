@@ -45,8 +45,6 @@
       max-width: 370px;
       border: 1px solid var(--border);
     }
-    
-    /* شريط هوية المدرس والوضع الليلي */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -67,11 +65,8 @@
       cursor: pointer;
       font-size: 1.1rem;
     }
-
     .page { display: none; }
     .active { display: block; }
-    
-    /* الباقات */
     .plan {
       border: 2px solid var(--border);
       border-radius: 14px;
@@ -92,8 +87,6 @@
     .plan h4 { margin: 0 0 4px 0; font-size: 1rem; }
     .plan span { font-size: 0.82rem; color: var(--subtext); }
     .badge { padding: 5px 10px; border-radius: 20px; color: white; font-size: 0.8rem; font-weight: bold; }
-
-    /* قائمة المهام الدراسية */
     .todo-section {
       margin-top: 18px;
       text-align: right;
@@ -134,8 +127,6 @@
     }
     .todo-list li.done { text-decoration: line-through; opacity: 0.6; }
     .del-task { color: #ef4444; font-weight: bold; padding: 0 5px; }
-
-    /* المؤقت */
     #timer { font-size: 4.2rem; font-weight: bold; color: #2563eb; margin: 0.5rem 0; }
     .quote-box {
       background: rgba(250, 204, 21, 0.15);
@@ -152,31 +143,26 @@
     .pause { background: #eab308; }
     .reset { background: #dc2626; }
     .sound-test { background: var(--box-bg); color: var(--text); border: 1px solid var(--border); font-size: 0.8rem; padding: 6px 12px; margin-top: 8px; border-radius: 8px; cursor: pointer; }
-
-    /* الإجمالي */
-    .btn-stats { display: block; width: 100%; padding: 12px; margin-top: 15px; border: none; border-radius: 10px; background: #2563eb; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; }
+    .btn-stats { display: block; width: 100%; padding: 12px; margin-top: 15px; border: none; border-radius: 10px; background: #2563eb; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; text-decoration: none; box-sizing: border-box; }
     #totalDisplay { font-size: 1.9rem; font-weight: bold; color: #10b981; margin: 1rem 0; }
     .rank-box { background: var(--box-bg); padding: 12px; border-radius: 12px; margin-bottom: 12px; font-weight: bold; border: 1px dashed var(--border); }
-    
     .nav { margin-top: 18px; display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 12px; }
-    .link { color: #3b82f6; cursor: pointer; font-weight: bold; background: none; border: none; font-size: 0.92rem; }
+    .link { color: #3b82f6; cursor: pointer; font-weight: bold; text-decoration: none; font-size: 0.92rem; }
   </style>
 </head>
 <body>
 
   <div class="card">
-    <!-- شريط الهوية القابل للتخصيص لأي مدرس أو منصة -->
     <div class="top-bar">
       <div class="brand">
-        <!-- غيّر اسم المدرس أو المنصة هنا لأي عميل -->
         <h4>🎓 منصة أ/ عمر التعليمية</h4>
         <span>رفيقك الذكي للتفوق والتركيز</span>
       </div>
       <button class="theme-btn" onclick="toggleTheme()" title="تبديل الوضع الليلي">🌙</button>
     </div>
 
-    <!-- الصفحة 1: الباقات وقائمة المهام -->
-    <div id="homePage" class="page active">
+    <!-- الصفحة 1: #home -->
+    <div id="home" class="page active">
       <h3 style="margin:0 0 10px 0;">اختر باقة المذاكرة</h3>
 
       <div class="plan plan-normal" onclick="selectPlan(25, 'باقة الطالب العادي 📘', '#3b82f6')">
@@ -203,7 +189,6 @@
         <div class="badge" style="background:#8b5cf6;">60 د</div>
       </div>
 
-      <!-- قائمة مهام الجلسة -->
       <div class="todo-section">
         <div style="font-size:0.9rem; font-weight:bold; margin-bottom:8px;">📝 أهداف ومهام اليوم:</div>
         <div class="todo-input-group">
@@ -213,13 +198,13 @@
         <ul class="todo-list" id="todoList"></ul>
       </div>
 
-      <button class="btn-stats" onclick="showPage('statsPage')">📊 إجمالي المذاكرة ورتبتك</button>
+      <a href="#stats" class="btn-stats">📊 إجمالي المذاكرة ورتبتك</a>
     </div>
 
-    <!-- الصفحة 2: المؤقت والمنبه -->
-    <div id="timerPage" class="page">
+    <!-- الصفحة 2: #timer -->
+    <div id="timer" class="page">
       <h3 id="planTitle" style="margin:0;">وقت المذاكرة</h3>
-      <div id="timer">25:00</div>
+      <div id="timerDisplay">25:00</div>
       
       <div class="quote-box" id="quoteDisplay">💡 ركّز الآن.. مستقبلك يستحق هذا المجهود!</div>
 
@@ -231,26 +216,37 @@
       <button class="sound-test" onclick="playAlarm()">🔔 تجربة صوت المنبه</button>
 
       <div class="nav">
-        <button class="link" onclick="changePlan()">🔄 تغيير الباقة</button>
-        <button class="link" onclick="showPage('statsPage')">📊 الإجمالي</button>
+        <a href="#home" class="link" onclick="pauseTimer()">🔄 تغيير الباقة</a>
+        <a href="#stats" class="link">📊 الإجمالي</a>
       </div>
     </div>
 
-    <!-- الصفحة 3: الإجمالي والرتبة -->
-    <div id="statsPage" class="page">
+    <!-- الصفحة 3: #stats -->
+    <div id="stats" class="page">
       <h3 style="margin-top:0;">إنجازك الدراسي 🏆</h3>
       <div class="rank-box" id="rankDisplay">رتبتك الحالية: طالب عادي 📘</div>
       <div id="totalDisplay">0 دقيقة و 0 ثانية</div>
       <button class="ctrl reset" onclick="clearStats()">تصفير العداد</button>
       <div class="nav">
-        <button class="link" onclick="showPage('homePage')">🏠 الرئيسية</button>
-        <button class="link" onclick="showPage('timerPage')">⏱️ المؤقت</button>
+        <a href="#home" class="link">🏠 الرئيسية</a>
+        <a href="#timer" class="link">⏱️ المؤقت</a>
       </div>
     </div>
   </div>
 
   <script>
-    // 1. الوضع الليلي
+    // نظام روابط URL (Hash Routing)
+    function handleRoute() {
+      const hash = window.location.hash.replace('#', '') || 'home';
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(hash) || document.getElementById('home');
+      target.classList.add('active');
+      if (hash === 'stats') loadStats();
+    }
+    window.addEventListener('hashchange', handleRoute);
+    window.addEventListener('load', handleRoute);
+
+    // الوضع الليلي
     function toggleTheme() {
       document.body.classList.toggle('dark');
       const isDark = document.body.classList.contains('dark');
@@ -259,7 +255,7 @@
     }
     if (localStorage.getItem('darkMode') === 'true') toggleTheme();
 
-    // 2. صوت المنبه الحقيقي (بدون ملفات خارجية)
+    // صوت المنبه
     function playAlarm() {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
@@ -276,7 +272,5 @@
       });
     }
 
-    // 3. قائمة المهام الدراسية
-    let tasks = JSON.parse(localStorage.getItem('studyTasks') || '[]');
+    // قائمة المهام
 
-   
